@@ -130,7 +130,7 @@ $env:PYTHONPATH="$PWD\.pylibs;$PWD\src;$PWD\experiments"
 
 ### 数据
 
-原始行情不随仓库分发。`data/raw/bars/<symbol>.pkl` 每只股票一个文件，列包括 `date, open, close, high, low, volume, symbol, amount_proxy`，价格为前复权；`data/raw/universe.csv` 为股票池，`data/raw/integrity.csv` 为逐只数据校验（两份小表已入库）。`data/processed/` 由前两条命令重建。
+原始行情不随仓库分发。行情数据由公开行情接口取得，股票池取自新浪财经的证券行情列表，个股日线取自腾讯财经的复权行情接口。`data/raw/bars/<symbol>.pkl` 每只股票一个文件，列包括 `date, open, close, high, low, volume, symbol, amount_proxy`，价格为前复权；`data/raw/universe.csv` 为股票池，`data/raw/integrity.csv` 为逐只数据校验（两份小表已入库）。`data/processed/` 由前两条命令重建。
 
 ### 流程
 
