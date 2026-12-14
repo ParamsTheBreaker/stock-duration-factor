@@ -32,41 +32,22 @@ import pandas as pd
 from scipy import stats
 
 from harness import ResultStore, footer, header, project_path, record_run
+from common import build_pool, load_sets
 
 import metrics as M
 from data.loader import PanelData
 from evaluation.evaluator import Evaluator
 from portfolio import analysis as pa
 from portfolio import weights as pw
-from selections import screen
 
 CATEGORY = "combine_diag"
 RESULTS = project_path("results")
 COST_BPS = 20.0
 FRAC = 0.10
 
-
-def load_sets() -> dict[str, list[str]]:
-    norms = pd.read_csv(RESULTS / "selections" / "dl_group_norms.csv", index_col=0).iloc[:, 0]
-    k_curve = pd.read_csv(RESULTS / "selections" / "dl_k_curve.csv")
-    best_k = int(k_curve.loc[k_curve["valid_rank_ic"].idxmax(), "k"])
-    dl = list(norms.sort_values(ascending=False).index[:best_k])
-    greedy = list(pd.read_csv(RESULTS / "selections" / "greedy_path.csv")["factor"])
-    return {"DL": dl, "GREEDY": greedy}
-
-
-def build_pool(data, ev, names):
-    pool = screen.Pool(data, ev)
-    library = screen.load_library()
-    for n in names:
-        pool.add(n, library[n], "library")
-    return pool
-
-
 def ic_series(factor, label, period):
     return M.cross_sectional_ic(np.asarray(factor[period["rows"]]),
                                 np.asarray(label[period["rows"]]), period["mask"])
-
 
 def evaluate(score, label, periods) -> dict:
     """Validation and test IC plus the top-basket numbers, for one score array."""
@@ -92,7 +73,6 @@ def evaluate(score, label, periods) -> dict:
                 "mean_bp_clip20": st_c.get("gross_mean_bp", np.nan),
                 "gross_ann_clip20": st_c.get("gross_ann_return", np.nan)})
     return out
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -286,7 +266,6 @@ def main():
     store.text(text, "summary.txt")
     record_run("run_weight_diag", vars(args), store.outputs, seconds=time.time() - t0)
     footer(t0)
-
 
 if __name__ == "__main__":
     main()

@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 
 from harness import ResultStore, footer, header, project_path, record_run
+import common
 
 from analysis import consistency as cons
 from data.loader import PanelData
@@ -45,17 +46,9 @@ CATEGORY = "consistency"
 
 def build_sets() -> tuple[dict[str, list[str]], pd.DataFrame]:
     """Reconstruct the four sets from the stored selection outputs."""
-    root = project_path()
-    norms = pd.read_csv(root / "results" / "selections" / "dl_group_norms.csv", index_col=0)
-    norms = norms.iloc[:, 0]
-    k_curve = pd.read_csv(root / "results" / "selections" / "dl_k_curve.csv")
-    best_k = int(k_curve.loc[k_curve["valid_rank_ic"].idxmax(), "k"])
-    dl = list(norms.sort_values(ascending=False).index[:best_k])
-    greedy = list(pd.read_csv(root / "results" / "selections" / "greedy_path.csv")["factor"])
-    full = list(norms.index)
-    inter = [n for n in dl if n in set(greedy)]
-
-    sets = {"FULL": full, "DL": dl, "GREEDY": greedy, "INTERSECT": inter}
+    sets_all, norms = common.selection_sets()
+    sets = {k: sets_all[k] for k in ("FULL", "DL", "GREEDY", "INTERSECT")}
+    dl, greedy = sets["DL"], sets["GREEDY"]
     members = []
     for name, names in sets.items():
         for f in names:
